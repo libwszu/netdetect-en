@@ -2,7 +2,18 @@
 
 Standalone English edition · [中文项目](https://github.com/libwszu/netdetect)
 
-[Download English source ZIP](https://github.com/libwszu/netdetect-en/archive/refs/heads/main.zip)
+**[Download English EXE — Windows 64-bit, no installation](https://github.com/libwszu/netdetect-en/releases/latest/download/SZU-Net-Monitor-EN.exe)**
+
+[Portable ZIP](https://github.com/libwszu/netdetect-en/releases/latest/download/SZU-Net-Monitor-EN-Windows-x64.zip) · [All releases](https://github.com/libwszu/netdetect-en/releases) · [Developer source ZIP](https://github.com/libwszu/netdetect-en/archive/refs/heads/main.zip)
+
+## Download and run
+
+**You do not need Python.** Download the EXE above, put it in a folder you can write to, and double-click it. Alternatively, download the portable ZIP, extract it, and run the EXE inside.
+
+On first launch, open **Settings**, enter your own campus account and password, save, and select **Start monitoring**. Personal settings and logs stay next to your executable. Published packages contain no personal credentials. Supports 64-bit Windows 10 / 11.
+
+Windows may identify an unsigned application as an unknown publisher. Check that the download comes from this repository's Releases, or verify it against `SHA256SUMS.txt`; do not disable Windows security protections.
+
 
 A Windows network monitor for Shenzhen University (SZU) students and staff, including international users. It checks connectivity and can sign in to the campus SRUN portal with your own account when the connection drops.
 
@@ -19,7 +30,7 @@ A Windows network monitor for Shenzhen University (SZU) students and staff, incl
 
 The default check interval is **600 seconds**. Reconnection time depends on this interval, retry settings and the campus service response.
 
-## Quick start
+## Run from source (developers)
 
 Use Windows 10 or 11 with **Python 3.11+**, including tkinter. In PowerShell:
 
@@ -103,7 +114,7 @@ From the project directory, using the environment above:
 
 Output: `dist/SZU-Net-Monitor.exe`. The executable supports the same background-mode arguments. The Chinese project has its own source and build specification. Keep the executable in a writable directory.
 
-This repository contains current source and required resources. Personal configuration, data, runtime logs and compiled executables remain local.
+Git contains source and required resources; downloadable EXE and portable ZIP packages are provided through Releases. Personal configuration, data and runtime logs stay on your own device.
 
 ## Troubleshooting
 
@@ -126,3 +137,7 @@ The tests cover translation formatting, the fixed English interface, legacy conf
 [MIT License](LICENSE). SRUN implementation reference: [lossinwind/szu-auto-login](https://github.com/lossinwind/szu-auto-login).
 
 Campus logo resources belong to their respective rights holders and do not imply official endorsement. Report issues through [GitHub Issues](https://github.com/libwszu/netdetect-en/issues), with private information removed.
+
+## Release builds
+
+GitHub Actions builds the portable app from public source on a clean Windows runner. It runs offline tests, checks packaged startup and embedded modules, then publishes the EXE, portable ZIP, SHA-256 checksums and build metadata. Maintainers can dispatch “Build portable Windows app” or push a version tag.

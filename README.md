@@ -17,18 +17,28 @@ Windows may identify an unsigned application as an unknown publisher. Check that
 
 A Windows network monitor for Shenzhen University (SZU) students and staff, including international users. It checks connectivity and can sign in to the campus SRUN portal with your own account when the connection drops.
 
-**Version 4.7 — standalone English edition.** The interface, activity messages, account setup wizard and documentation are in English. This is an independent project, not an official SZU application. It is configured for SZU's campus SRUN service; it is not a general VPN or a sign-in tool for arbitrary networks.
+**Version 4.8 — standalone English edition.** The interface, activity messages, account setup wizard and documentation are in English. This is an independent project, not an official SZU application. It is configured for SZU's campus SRUN service; it is not a general VPN or a sign-in tool for arbitrary networks.
+
+## Fixed in v4.8
+
+The monitor could show **Online** while the campus sign-in page was open. A system test URL could still work before sign-in, and an address on the login page could look like a successful check.
+
+The app now checks the SZU SRUN session over HTTPS. If the campus service asks you to sign in, the app shows **Offline**. Even with an active session, an ordinary HTTPS site must return valid `robots.txt` content. If the session status is unknown, two of three sites (Baidu, Taobao and Zhihu) must pass. These checks use no credentials, ignore system proxy settings and do not follow redirects.
+
+With monitoring and automatic sign-in enabled and your account saved, a campus sign-in prompt triggers an immediate sign-in attempt. For other failures the monitor checks again after 3 seconds before trying to sign in. It verifies internet access before showing **Online** again. **Check now** runs the same process during monitoring. With monitoring stopped it only checks your connection.
+
+**Upgrading** — Stop the old monitor and any background instance, close the app, then replace the EXE in its existing folder. Keep `net_monitor_config.json`. If the path or filename changes, uninstall the old background task before moving the app and reinstall it afterwards.
 
 ## Features
 
 - Desktop interface for network status, account settings, manual sign-in / sign-out and activity logs.
-- Automatic sign-in after repeated connectivity failures, with configurable retry settings.
-- HTTP connectivity checks with ping as a fallback, plus system-proxy bypass for SRUN requests.
+- Automatic sign-in when required, with configurable retry settings.
+- Shared SRUN session and HTTPS internet checks in the GUI, background monitor and console.
 - A background monitor that can start when you sign in to Windows.
 - Optional sleep prevention while monitoring; locking the screen is still allowed.
 - A dedicated English interface and documentation for international SZU users.
 
-The default check interval is **600 seconds**. Reconnection time depends on this interval, retry settings and the campus service response.
+The default check interval is **600 seconds**. For faster detection, set the interval to 30–60 seconds in Settings.
 
 ## Run from source (developers)
 
@@ -74,7 +84,7 @@ For monitoring without a window:
 python net_monitor_gui.py --daemon
 ```
 
-`--daemon-once` runs one real connectivity check and returns `0` if online or `2` if offline. With a fresh one-check run, automatic sign-in is not triggered because reconnection requires two consecutive failures.
+`--daemon-once` runs one real connectivity check and returns `0` if online or `2` if offline. It never attempts to sign in.
 
 To start monitoring automatically after Windows sign-in, use **Settings → Background monitor → Install**. The application first tries a scheduled task, then a per-user startup entry if necessary. Use **Start now** or **Uninstall** in the same section. Uninstall before moving the program, then reinstall from its new location.
 
@@ -92,7 +102,7 @@ Copy-Item net_monitor_config.example.json net_monitor_config.json
 | --- | --- | --- |
 | `username`, `password` | empty | Your own campus account credentials |
 | `check_interval` | `600` | GUI / background check interval, in seconds; minimum 30 |
-| `auto_login_enabled` | `true` | Enable automatic sign-in after repeated failures |
+| `auto_login_enabled` | `true` | Enable automatic sign-in when required |
 | `reconnect_retries` | `3` | Maximum sign-in attempts; minimum 1 |
 | `reconnect_wait_seconds` | `20` | Reconnection wait setting; actual delays vary by retry path |
 | `prevent_sleep_enabled` | `true` | Prevent system sleep while monitoring |
@@ -118,6 +128,7 @@ Git contains source and required resources; downloadable EXE and portable ZIP pa
 
 ## Troubleshooting
 
+- **The portal opens while the app shows Online.** Confirm the title shows v4.8, stop any older background instance and select **Check now**. Look for “Campus sign-in required” in the activity log. If Wi-Fi or Ethernet is disconnected, reconnect it first.
 - **Sign-in fails:** confirm your account works on the official campus portal, check account status and verify that your network uses the configured `ac_id`.
 - **A VPN interferes:** add a direct-connection rule for the campus authentication server in your VPN client. Bypassing system proxy settings cannot override every VPN routing policy.
 - **Background installation fails:** check the message in Settings and your Windows task / startup permissions.
@@ -130,7 +141,7 @@ Offline regression checks use synthetic credentials and mocked network calls:
 python -m unittest discover -s tests -v
 ```
 
-The tests cover translation formatting, the fixed English interface, legacy configuration compatibility, hidden password entry, GUI messages, background startup identity and unchanged SRUN payloads across the GUI and CLI. Real campus sign-in and Windows startup-task installation require validation in the target environment.
+The tests cover portal interception, failed probes, automatic sign-in, translation formatting, the fixed English interface, legacy configuration compatibility, hidden password entry, GUI messages, background startup identity and unchanged SRUN payloads across the GUI and CLI. Real campus sign-in and Windows startup-task installation require validation in the target environment.
 
 ## License and acknowledgements
 
